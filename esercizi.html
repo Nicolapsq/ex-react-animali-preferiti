@@ -1,0 +1,223 @@
+<!-- Il tuo collega, probabilmente distratto da un gatto o un pappagallo,
+ ha creato una pagina HTML statica
+ invece di utilizzare React come richiesto. La pagina è già online,
+ quindi non possiamo rifarla da zero. Ora tocca a te trasformarla in una
+ meraviglia interattiva usando React,
+ direttamente all’interno del documento HTML.
+ Segui le milestone e dimostra che anche un errore può
+ diventare un’opportunità per brillare! -->
+
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I miei animali Preferiti</title>
+    <link rel="stylesheet" href="esercizi.css" />
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>I miei animali Preferiti</h1>
+    </header>
+    <main>
+      <figure>
+        <img src="https://picsum.photos/400/300" alt="Immagine Casuale" />
+      </figure>
+      <div class="lista-animali"></div>
+    </main>
+    <footer>
+      <p>Creato con amore da... un collega sbadato! 🐾</p>
+    </footer>
+
+    <script type="text/babel">
+      const { createRoot } = ReactDOM;
+      const { useState } = React;
+
+      function Modal({
+        title,
+        content,
+        show = false,
+        onClose = () => {},
+        onConfirm = () => {},
+      }) {
+        return (
+          show &&
+          ReactDOM.createPortal(
+            <div className="modal-container">
+              <div className="modal">
+                <h2>{title}</h2>
+                <p>{content}</p>
+                <button onClick={onClose}>Annulla</button>
+                <button onClick={onConfirm}>Conferma</button>
+              </div>
+            </div>,
+            document.body
+          )
+        );
+      }
+
+      function ListaAnimali() {
+        const [animals, setAnimals] = useState([]);
+        const [showModal, setShowModal] = useState(false);
+        const [nuovoAnimale, setNuovoAnimale] = useState("");
+        const [isLoading, setIsLoading] = useState(false);
+        const [errorMessage, setErrorMessage] = useState("");
+        const animalsChoices = [
+          "Cane",
+          "Gatto",
+          "Pappagallo",
+          "Cavallo",
+          "Panda",
+        ];
+
+        function AggiungiAnimaliRandom() {
+          const random = Math.floor(Math.random() * animalsChoices.length);
+          const nuovoAnimale = animalsChoices[random];
+          setAnimals((animaleCorrente) => [...animaleCorrente, nuovoAnimale]);
+        }
+
+        const apriModale = () => {
+          setNuovoAnimale("");
+          setShowModal(true);
+        };
+
+        const confermaAggiunta = async () => {
+          if (!nuovoAnimale.trim()) return;
+
+          setIsLoading(true);
+          setShowModal(false);
+          setErrorMessage("");
+
+          try {
+            const API_URL = "http://localhost:3333";
+
+            console.log("Caricamento...");
+            const responseRicerca = await axios.get(
+              `${API_URL}/animals?search=${nuovoAnimale}`
+            );
+            const [animaleApi] = await responseRicerca.data;
+            if (!animaleApi) {
+              throw new Error("Nessun animale trovato");
+            } else {
+              console.log(animaleApi);
+              const animale = {
+                name: animaleApi.name || "Nome non trovato",
+                description: animaleApi.description || "Descrizione non trovata",
+                image: animaleApi.image || "Immagine non trovata",
+              };
+              setAnimals((curr) => [...curr, animale]);
+            }
+          } catch (error) {
+            console.error("Errore API", error.message);
+            const messaggioDiErrore =
+              error.message === "Nessun animale trovato"
+                ? "Nessun animale trovato"
+                : "Errore durante la ricerca";
+            setErrorMessage(messaggioDiErrore);
+          } finally {
+            setIsLoading(false);
+            console.log("Operazione terminata");
+          }
+        };
+
+        const rimozioneAnimale = () => {
+          setAnimals((prev) => prev.slice(0, -1));
+          setShowModal(false);
+        };
+
+        return (
+          <>
+            {/*<button onClick={AggiungiAnimaliRandom}>Aggiungi animale</button>*/}
+            <button onClick={apriModale}>Aggiungi animale in modale</button>
+            <button onClick={rimozioneAnimale}>Rimuovi animale</button>
+            <Modal
+              title="Aggiungi un nuovo animale"
+              show={showModal}
+              onClose={() => setShowModal(false)}
+              onConfirm={confermaAggiunta}
+              content={
+                <>
+                  <input
+                    type="text"
+                    placeholder="Nome animale"
+                    value={nuovoAnimale}
+                    onChange={(e) => setNuovoAnimale(e.target.value)}
+                  />
+                  {isLoading && <p className="loading">Caricando...</p>}
+                </>
+              }
+            />
+            <details>
+              <summary>Animali</summary>
+              <div>
+                {errorMessage && <p className="errore">{errorMessage}</p>}
+                {animals.length > 0 ? (
+                  animals.map((animale, index) => (
+                    <div className="card-animale" key={index}>
+                      <h3>{animale.name}</h3>
+                      <p>{animale.description}</p>
+                      {animale.image && (
+                        <figure>
+                          <img src={animale.image} alt={animale.name} />
+                        </figure>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div>Nessun animale ancora</div>
+                )}
+              </div>
+            </details>
+          </>
+        );
+      }
+    </script>
+
+    <script type="text/babel">
+      const listaAnimali = document.querySelector(".lista-animali");
+      const root = createRoot(listaAnimali);
+      root.render(<ListaAnimali />);
+    </script>
+  </body>
+</html>
+
+<!-- <script type="text/babel">
+      async function ricercaAnimale() {
+        try {
+          console.log("Caricamento...");
+          const responseRicerca = axios
+            .get(`${API_URL}/animals?search=${[animalName]}`)
+            .then((res) => res.data);
+          const allPromise = [responseRicerca];
+          const [ricercaAnimale] = await Promise.all(allPromise);
+          return {
+            name: ricercaAnimale[0]?.name,
+            description: ricercaAnimale[0].description,
+            image: ricercaAnimale[0].image,
+          };
+        } catch (errore) {
+          throw new Error(`Errore nel recupero dei dati di ${errore.message}`);
+        } finally {
+          console.log("Operazione terminata");
+        }
+      }
+
+      ricercaAnimale("cane").then((data) => {
+        console.log(data);
+        console.log(`Nome: ${data.name}`);
+        console.log(`Descrizione: ${data.description}`);
+        console.log(`Immagine: ${data.image}`);
+      });
+      // .catch(errore => console.error(errore));
+    </script> -->

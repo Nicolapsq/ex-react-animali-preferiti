@@ -1,0 +1,145 @@
+<!-- <!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modale in React</title>
+  <link rel="stylesheet" href="es.css"> -->
+
+  <!-- React e ReactDOM da CDN -->
+  <!-- <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+ 
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function Modal({ onClose }) {
+      return (
+        <div className="modal-overlay" onClick={(e) => e.target.className === "modal-overlay" && onClose()}>
+          <div className="modal">
+            <h2>Ciao 👋</h2>
+            <p>Questa è una modale in React</p>
+            <button className="close-btn" onClick={onClose}>Chiudi</button>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [isOpen, setIsOpen] = useState(false);
+
+      return (
+        <main>
+          <h1>Modale con React</h1>
+          <button onClick={() => setIsOpen(true)}>Apri Modale</button>
+          {isOpen && <Modal onClose={() => setIsOpen(false)} />}
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+ -->
+
+
+ <!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modale con React Portal</title>
+
+  <!-- React e ReactDOM da CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .close-btn {
+      background-color: crimson;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .close-btn:hover {
+      background-color: darkred;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+  <div id="modal-root"></div> <!-- Qui React renderizzerà la modale -->
+
+  <script type="text/babel">
+    const { useState } = React;
+    const { createPortal } = ReactDOM;
+
+    function Modal({ onClose }) {
+      return createPortal(
+        <div className="modal-overlay" onClick={(e) => e.target.className === "modal-overlay" && onClose()}>
+          <div className="modal">
+            <h2>Modale con Portal</h2>
+            <p>Questa modale è renderizzata fuori dal root principale.</p>
+            <button className="close-btn" onClick={onClose}>Chiudi</button>
+          </div>
+        </div>,
+        document.getElementById("modal-root") // Qui va il contenitore del portal
+      );
+    }
+
+    function App() {
+      const [isOpen, setIsOpen] = useState(false);
+
+      return (
+        <main>
+          <h1>Modale con React.createPortal</h1>
+          <button onClick={() => setIsOpen(true)}>Apri Modale</button>
+          {isOpen && <Modal onClose={() => setIsOpen(false)} />}
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
